@@ -379,6 +379,13 @@
     }
     .instagram-card span + span { font-family: var(--marker); text-transform: none; }
     .instagram-card:hover { background: var(--yellow); transform: translate(-2px, -2px); }
+    .profile-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .youtube-card { background: var(--red); color: var(--xerox); }
+    .youtube-card:hover { background: var(--yellow); color: var(--black); }
 
     /* ---------- Guestbook ---------- */
     .guestbook-heading {
@@ -562,10 +569,16 @@
         <article class="detail" id="links">
           <p class="eyebrow">Stay in the loop</p>
           <h3>Follow us</h3>
-          <a class="instagram-card" href="https://instagram.com/centralstores_" target="_blank" rel="noopener noreferrer">
-            <span>Instagram</span>
-            <span>@centralstores_</span>
-          </a>
+          <div class="profile-links">
+            <a class="instagram-card" href="https://instagram.com/centralstores_" target="_blank" rel="noopener noreferrer" aria-label="Follow Central Stores on Instagram">
+              <span>Instagram</span>
+              <span>@centralstores_</span>
+            </a>
+            <a class="instagram-card youtube-card" href="https://www.youtube.com/channel/UCzP4H2l-0WKL8kS131xcRVA" target="_blank" rel="noopener noreferrer" aria-label="Visit the Central Stores YouTube channel">
+              <span>YouTube</span>
+              <span>Central Stores</span>
+            </a>
+          </div>
         </article>
       </div>
     </section>
