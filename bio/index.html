@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Central Stores</title>
+    <meta name="description" content="Central Stores: new single 'Blank State Of Mind' out now. Listen, follow and find shows.">
+    <meta name="theme-color" content="#0b0b0b">
+    <meta property="og:title" content="Central Stores">
+    <meta property="og:description" content="'Blank State Of Mind' out now.">
+    <meta property="og:image" content="https://centralstores.net/images/centralstores-portrait-1200.jpg">
+    <link rel="preload" as="image" type="image/webp"
+          imagesrcset="images/centralstores-portrait-800.webp 800w, images/centralstores-portrait-1200.webp 1200w"
+          imagesizes="(min-width: 480px) 480px, 100vw" fetchpriority="high">
+    <script>
+        // hide the bits that fade in. if the js dies just show everything after 2s
+        document.documentElement.classList.add("js");
+        setTimeout(function () { document.documentElement.classList.add("shown"); }, 2000);
+    </script>
+    <style>
+        :root {
+            --bg: #0b0b0b;
+            --surface: #171717;
+            --surface-hover: #1f1f1f;
+            --line: #2a2a2a;
+            --text: #f2f0ec;
+            --muted: #9a9792;
+            --sign: #e3372b; /* same red as the sign in the pic */
+            --sign-ink: #1a0a08;
+            --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            /* red glow at the back, just a gradient now so it costs nothing */
+            background:
+                radial-gradient(ellipse 90% 60% at 30% 70%, rgba(227, 55, 43, 0.12), transparent 70%) fixed,
+                var(--bg);
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* film grain over everything. small png tile, doesnt move */
+        body::after {
+            content: "";
+            position: fixed;
+            z-index: 50;
+            inset: 0;
+            background: url("images/grain.png");
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        .page {
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: calc(40px + env(safe-area-inset-bottom));
+        }
+
+        /* ---- big photo up top ---- */
+
+        .hero {
+            position: relative;
+            aspect-ratio: 3 / 4;
+            max-height: 78vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .hero img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 40%;
+            transform: scale(1.06);
+            animation: zoomout 1.6s var(--ease-out) both;
+        }
+
+        /* scroll parallax goes on the wrapper so it doesnt fight the zoom */
+        .hero picture {
+            display: block;
+            height: 100%;
+            transform: translate3d(0, var(--slide, 0px), 0);
+        }
+
+        /* no fading the photo in, it just zooms out a bit so it shows up straight away */
+        @keyframes zoomout {
+            from { transform: scale(1.22); }
+            to   { transform: scale(1.06); }
+        }
+
+        /* apple music style fade into the page */
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom,
+                rgba(11, 11, 11, 0) 45%,
+                rgba(11, 11, 11, 0.55) 72%,
+                var(--bg) 100%);
+            pointer-events: none;
+        }
+
+        /* sign drops in and swings like its hanging off something */
+        .hero h1 {
+            position: absolute;
+            z-index: 1;
+            left: 20px;
+            bottom: 22px;
+            margin: 0;
+            padding: 6px 14px 7px;
+            background: var(--sign);
+            color: var(--sign-ink);
+            font-size: 30px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.1;
+            transform-origin: 50% -40px;
+            transform: rotate(-1.5deg);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+            animation: signswing 1.6s 0.5s both;
+        }
+
+        @keyframes signswing {
+            0%   { transform: translateY(-120px) rotate(-22deg); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+            28%  { transform: translateY(0) rotate(12deg); opacity: 1; animation-timing-function: ease-in-out; }
+            46%  { transform: rotate(-8deg); }
+            62%  { transform: rotate(4.5deg); }
+            78%  { transform: rotate(-3deg); }
+            90%  { transform: rotate(-0.8deg); }
+            100% { transform: rotate(-1.5deg); }
+        }
+
+        main { padding: 0 20px; }
+
+        /* ---- fade stuff in when you scroll to it ---- */
+
+        .js .popin {
+            opacity: 0;
+            transform: translateY(24px);
+            transition:
+                opacity 0.7s var(--ease-out) var(--wait, 0s),
+                transform 0.7s var(--ease-out) var(--wait, 0s);
+        }
+
+        .js .popin.in,
+        .shown .popin {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ---- bio ---- */
+
+        .bio {
+            margin: 22px 0 28px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .bio a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0 1px;
+            background: linear-gradient(var(--sign), var(--sign)) 0 100% / 100% 1px no-repeat;
+            transition: background-size 0.3s var(--ease-out), color 0.3s;
+        }
+
+        .bio a:hover,
+        .bio a:active {
+            background-size: 100% 100%;
+            color: var(--sign-ink);
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 34px 0 12px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h2::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, var(--line), transparent);
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 1s 0.25s var(--ease-out);
+        }
+
+        h2.in::after, .shown h2::after, html:not(.js) h2::after { transform: none; }
+
+        /* ---- the song cards ---- */
+
+        .release {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 14px;
+            background: var(--surface);
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .js .release.popin {
+            transition:
+                opacity 0.7s var(--ease-out) var(--wait, 0s),
+                transform 0.7s var(--ease-out) var(--wait, 0s),
+                background 0.2s;
+        }
+
+        .release:hover { background: var(--surface-hover); }
+
+        .js .release.popin.in:active,
+        .release:active { transform: scale(0.97); transition-delay: 0s; }
+
+        .release img {
+            position: relative;
+            z-index: 1;
+            flex: none;
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s var(--spring);
+        }
+
+        .release:hover img { transform: rotate(-3deg) scale(1.05); }
+
+        /* new single gets a red edge and a record that slides out + spins */
+        .release.newone {
+            padding: 12px;
+            box-shadow: inset 0 0 0 1px rgba(227, 55, 43, 0.45);
+        }
+
+        .release.newone img { width: 88px; height: 88px; }
+
+        .art {
+            position: relative;
+            flex: none;
+            margin-right: 24px;
+        }
+
+        .record {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, transparent 0 30%, rgba(0, 0, 0, 0.6) 31% 33%, transparent 34%),
+                repeating-radial-gradient(circle, #111 0 1.5px, #1d1d1d 2px 3px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            transition: transform 0.9s var(--spring);
+        }
+
+        /* only the label in the middle spins, way cheaper than spinning the whole record */
+        .record::before {
+            content: "";
+            position: absolute;
+            inset: 32%;
+            border-radius: 50%;
+            background: url("images/blankstateofmind-art.jpg") center / cover;
+            animation: spinny 2.4s linear infinite;
+        }
+
+        .record::after {
+            content: "";
+            position: absolute;
+            inset: 47%;
+            border-radius: 50%;
+            background: var(--bg);
+        }
+
+        .release.newone.in .record,
+        .shown .release.newone .record,
+        html:not(.js) .record { transform: translateX(28px); }
+
+        .release.newone:hover .record { transform: translateX(38px); }
+
+        @keyframes spinny { to { transform: rotate(360deg); } }
+
+        .release .meta { flex: 1; min-width: 0; }
+
+        .release .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--sign);
+            color: var(--sign-ink);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .release .tag::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--sign-ink);
+            animation: blinky 1.2s ease-in-out infinite;
+        }
+
+        @keyframes blinky { 50% { opacity: 0.2; } }
+
+        .release .title {
+            display: block;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        .release .sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* lil equaliser bars */
+        .bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+        }
+
+        .bars i {
+            width: 3px;
+            height: 100%;
+            border-radius: 1px;
+            background: var(--sign);
+            transform-origin: bottom;
+            animation: bounce 0.9s ease-in-out infinite alternate;
+        }
+
+        .bars i:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.3s; }
+        .bars i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.5s; }
+        .bars i:nth-child(4) { animation-duration: 0.75s; animation-delay: -0.1s; }
+
+        @keyframes bounce {
+            from { transform: scaleY(0.2); }
+            to   { transform: scaleY(1); }
+        }
+
+        .go {
+            flex: none;
+            color: var(--muted);
+            font-size: 18px;
+            transition: transform 0.3s var(--spring), color 0.2s;
+        }
+
+        .release:hover .go { color: var(--text); transform: translateX(4px); }
+
+        /* ---- link lists, red wipes across when you hover/tap ---- */
+
+        .links {
+            border-radius: 14px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .link {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 54px;
+            padding: 0 16px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .link::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: var(--sign);
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.4s var(--ease-out);
+        }
+
+        .link > span:first-child { transition: transform 0.3s var(--ease-out); }
+
+        .link:hover, .link:active { color: var(--sign-ink); }
+        .link:hover::before, .link:active::before { transform: none; }
+        .link:hover > span:first-child, .link:active > span:first-child { transform: translateX(6px); }
+        .link:hover .go, .link:active .go { color: var(--sign-ink); transform: translateX(4px); }
+        .link:hover small, .link:active small { color: rgba(26, 10, 8, 0.7); }
+
+        .link + .link { border-top: 1px solid var(--line); }
+
+        .link small {
+            margin-left: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 400;
+            transition: color 0.3s;
+        }
+
+        /* each row slides in after the one above it */
+        .js .links .link { opacity: 0; transform: translateX(-24px); }
+
+        .js .links.in .link,
+        .shown .links .link {
+            animation: slidein 0.6s var(--ease-out) both;
+            animation-delay: calc(var(--wait, 0s) + var(--row, 0) * 80ms + 120ms);
+        }
+
+        .link:nth-child(2) { --row: 1; }
+        .link:nth-child(3) { --row: 2; }
+        .link:nth-child(4) { --row: 3; }
+
+        @keyframes slidein { to { opacity: 1; transform: none; } }
+
+        a:focus-visible {
+            outline: 2px solid var(--sign);
+            outline-offset: 2px;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (min-width: 520px) {
+            .page { padding-top: 24px; }
+            .hero { border-radius: 20px; }
+        }
+
+        /* people who turned animations off on their phone get none of it */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .js .popin, .js .links .link { opacity: 1; transform: none; }
+            .record { transform: translateX(28px); }
+            h2::after { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="hero">
+            <picture>
+                <source type="image/webp"
+                        srcset="images/centralstores-portrait-800.webp 800w, images/centralstores-portrait-1200.webp 1200w"
+                        sizes="(min-width: 480px) 480px, 100vw">
+                <img src="images/centralstores-portrait-1200.jpg"
+                     srcset="images/centralstores-portrait-800.jpg 800w, images/centralstores-portrait-1200.jpg 1200w"
+                     sizes="(min-width: 480px) 480px, 100vw"
+                     width="1200" height="1600" fetchpriority="high"
+                     alt="Gee, James, Reece, Jay and Cam all standing in front of a sign with the words 'Central Stores' on it">
+            </picture>
+            <h1>Central Stores</h1>
+        </header>
+
+        <main>
+            <p class="bio popin">
+                What happens when you put the drummer of
+                <a href="https://www.instagram.com/yosupitsreece/">Nihilism</a>,
+                the bassist from
+                <a href="https://www.instagram.com/kenciteus_club/">Kaleidoscope</a>,
+                the original frontman from
+                <a href="https://www.instagram.com/_jamespaul_0/">The Blanks</a>
+                and
+                <a href="https://www.instagram.com/35socks/">kikimecha</a>
+                together with
+                <a href="https://www.instagram.com/geeofficialmusic/">Gee OfficialMusic</a>?
+            </p>
+
+            <h2 class="popin">Music</h2>
+
+            <a class="release newone popin" href="https://too.fm/blankstateofmind" data-app="com.android.chrome">
+                <span class="art">
+                    <span class="record" aria-hidden="true"></span>
+                    <img src="images/blankstateofmind-art.jpg" alt="" width="88" height="88" decoding="async">
+                </span>
+                <span class="meta">
+                    <span class="tag">Out now</span>
+                    <span class="title">Blank State Of Mind</span>
+                    <span class="sub"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Listen everywhere</span>
+                </span>
+                <span class="go" aria-hidden="true">→</span>
+            </a>
+
+            <a class="release popin" href="https://too.fm/869xb0a" data-app="com.android.chrome">
+                <img src="images/tugofwar-art.jpg" alt="" width="72" height="72" decoding="async">
+                <span class="meta">
+                    <span class="title">Tug Of War</span>
+                    <span class="sub">Listen everywhere</span>
+                </span>
+                <span class="go" aria-hidden="true">→</span>
+            </a>
+
+            <h2 class="popin">Listen on</h2>
+            <nav class="links popin" aria-label="Streaming">
+                <a class="link" href="https://open.spotify.com/artist/6iW42VPxN0BiyK75FaLPGl" data-app="com.spotify.music"><span>Spotify</span> <span class="go" aria-hidden="true">→</span></a>
+                <a class="link" href="https://music.apple.com/artist/central-stores/6830218229" data-app="com.apple.android.music"><span>Apple Music</span> <span class="go" aria-hidden="true">→</span></a>
+                <a class="link" href="https://tidal.com/artist/central-stores/89386950" data-app="com.aspiro.tidal"><span>Tidal</span> <span class="go" aria-hidden="true">→</span></a>
+                <a class="link" href="https://www.youtube.com/@central_stores" data-app="com.google.android.youtube"><span>YouTube</span> <span class="go" aria-hidden="true">→</span></a>
+            </nav>
+
+            <h2 class="popin">Live</h2>
+            <nav class="links popin" aria-label="Live">
+                <a class="link" href="https://www.bandsintown.com/a/15677388-central-stores" data-app="com.bandsintown">
+                    <span>Upcoming shows <small>Bandsintown</small></span>
+                    <span class="go" aria-hidden="true">→</span>
+                </a>
+                <a class="link" href="https://www.setlist.fm/setlists/central-stores-43838bf3.html" data-app="com.android.chrome">
+                    <span>Past setlists <small>setlist.fm</small></span>
+                    <span class="go" aria-hidden="true">→</span>
+                </a>
+            </nav>
+
+            <h2 class="popin">Follow</h2>
+            <nav class="links popin" aria-label="Follow">
+                <a class="link" href="https://www.instagram.com/centralstores_/"><span>Instagram</span> <span class="go" aria-hidden="true">→</span></a>
+                <a class="link" href="https://centralstores.net" data-app="com.android.chrome"><span>centralstores.net</span> <span class="go" aria-hidden="true">→</span></a>
+            </nav>
+
+            <footer class="popin">© 2026 Central Stores</footer>
+        </main>
+    </div>
+
+    <script src="scripts/platformdetermination.js" defer></script>
+    <script src="scripts/animations.js" defer></script>
+</body>
+</html>
